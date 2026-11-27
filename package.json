@@ -2,7 +2,11 @@
   "name": "reddit-latex",
   "version": "1.0.0",
   "description": "Userscript to render LaTeX on both old and new Reddit",
-  "scripts": {},
+  "scripts": {
+    "build:typecheck": "tsc",
+    "build:bundle": "node build.js",
+    "build:full": "npm run build:typecheck && npm run build:bundle"
+  },
   "keywords": [
     "userscript",
     "reddit",
