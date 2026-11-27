@@ -11,9 +11,11 @@ jobs:
           node-version: 24
       - run: "npm ci"
       - run: "npm run build:full"
+        env:
+          UPDATE_URL: "https://github.com/${{ github.repository }}/releases/latest/download/reddit-latex.meta.js"
+          DOWNLOAD_URL: "https://github.com/${{ github.repository }}/releases/latest/download/reddit-latex.user.js"
       - run: "bash ci/release.sh"
         env:
-          REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
 permissions:
   contents: write
