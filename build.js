@@ -2,6 +2,7 @@ import fs from "fs";
 import { join } from "path";
 import { build } from "esbuild";
 import Header from "userscript-header-format";
+import { createRequire } from "module";
 
 const fsp = fs.promises;
 
@@ -14,10 +15,22 @@ async function main() {
     description: packageData.description,
     author: packageData.author,
     match: ["*://*.reddit.com/*", "*://reddit.com/*"],
+    license: packageData.license,
     icon: "https://www.google.com/s2/favicons?sz=64&domain=reddit.com",
     grant: ["unsafeWindow"],
     "run-at": "document-start",
   });
+
+  const apacheLicense = await fsp.readFile(
+    createRequire(import.meta.url).resolve("@mathjax/src/LICENSE"),
+    "utf-8",
+  );
+  const footer = `/*
+   * This userscript includes MathJax and MathJax TeX font data.
+   * Licensed under the Apache License, Version 2.0.
+   *
+${apacheLicense}
+   */`;
 
   await build({
     entryPoints: [join("src", "index.ts")],
@@ -27,9 +40,13 @@ async function main() {
     banner: {
       js: `${header}\n`,
     },
+    footer: {
+      js: footer,
+    },
     loader: {
-      ".css": "text"
-    }
+      ".css": "text",
+    },
+    legalComments: "eof",
   });
 }
 

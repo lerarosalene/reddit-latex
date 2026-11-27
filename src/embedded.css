@@ -1,3 +1,12 @@
+/*!
+ * Copyright (c) 2009-2025 The MathJax Consortium
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Adapted and modified from the MathJax documentation:
+ * https://docs.mathjax.org/en/latest/web/convert.html#creating-stand-alone-svg-images
+ */
+
 svg[data-reddit-mathjax] [data-mml-node="merror"] > g {
   fill: red;
   stroke: red;
