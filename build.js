@@ -22,11 +22,11 @@ async function main() {
   };
 
   if (process.env.UPDATE_URL) {
-    header.updateUrl = process.env.UPDATE_URL;
+    header.updateURL = process.env.UPDATE_URL;
   }
 
   if (process.env.DOWNLOAD_URL) {
-    header.downloadUrl = process.env.DOWNLOAD_URL;
+    header.downloadURL = process.env.DOWNLOAD_URL;
   }
 
   const apacheLicense = await fsp.readFile(
