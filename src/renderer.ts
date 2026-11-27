@@ -70,7 +70,7 @@ export class MathJaxRenderer {
   }
 
   public process(node: HTMLElement) {
-    if (!node.isConnected) {
+    if (!node.isConnected || node.isContentEditable) {
       return;
     }
     const code = node.textContent.trim();
