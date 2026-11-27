@@ -1,5 +1,7 @@
 # LaTeX for Reddit
 
+[![release](https://github.com/lerarosalene/reddit-latex/actions/workflows/release.yml/badge.svg?branch=main&event=workflow_dispatch)](https://github.com/lerarosalene/reddit-latex/actions/workflows/release.yml)
+
 Intended as a successor to [MathJax for reddit](https://github.com/acarapetis/mathjax-for-reddit/).
 
 ## Installation
