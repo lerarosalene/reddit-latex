@@ -1,0 +1,27 @@
+svg[data-reddit-mathjax] [data-mml-node="merror"] > g {
+  fill: red;
+  stroke: red;
+}
+
+svg[data-reddit-mathjax] [data-mml-node="merror"] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+svg[data-reddit-mathjax] :is([data-frame], [data-line]) {
+  stroke-width: 70px;
+  fill: none;
+}
+
+svg[data-reddit-mathjax] .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+svg[data-reddit-mathjax] .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0, 140;
+}
+
+svg[data-reddit-mathjax] use[data-c] {
+  stroke-width: 3px;
+}

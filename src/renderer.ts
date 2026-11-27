@@ -1,0 +1,104 @@
+import { mathjax } from "@mathjax/src/js/mathjax.js";
+import { TeX } from "@mathjax/src/js/input/tex.js";
+import { SVG } from "@mathjax/src/js/output/svg.js";
+import { browserAdaptor } from "@mathjax/src/js/adaptors/browserAdaptor.js";
+import { RegisterHTMLHandler } from "@mathjax/src/js/handlers/html.js";
+import { MathJaxTexFont } from "@mathjax/mathjax-tex-font/mjs/svg.js";
+import { SafeHandler } from "@mathjax/src/js/ui/safe/SafeHandler.js";
+import "@mathjax/src/js/input/tex/base/BaseConfiguration.js";
+import "@mathjax/src/js/input/tex/ams/AmsConfiguration.js";
+import "@mathjax/src/js/input/tex/newcommand/NewcommandConfiguration.js";
+import "@mathjax/src/js/input/tex/begingroup/BegingroupConfiguration.js";
+import { MathDocument } from "@mathjax/src/js/core/MathDocument.js";
+import { embedStyles } from "./styles";
+
+SafeHandler(RegisterHTMLHandler(browserAdaptor()));
+
+type LatexVariant = "display" | "inline" | "none";
+
+function getLatexVariant(code: string): LatexVariant {
+  if (code.startsWith("[(;") && code.endsWith(";)]")) {
+    return "display";
+  }
+  if (code.startsWith("[;") && code.endsWith(";]")) {
+    return "inline";
+  }
+  return "none";
+}
+
+function stripMarkers(code: string, variant: Exclude<LatexVariant, "none">) {
+  switch (variant) {
+    case "display":
+      return code.replace(/^\[\(;/, "").replace(/;\)\]$/, "");
+    case "inline":
+      return code.replace(/^\[;/, "").replace(/;\]$/, "");
+  }
+}
+
+export class MathJaxRenderer {
+  private _document: MathDocument<any, any, any> | null = null;
+
+  private _getDocument(): MathDocument<any, any, any> {
+    if (this._document) {
+      return this._document;
+    }
+
+    this._document = mathjax.document("", {
+      InputJax: new TeX({
+        packages: ["base", "ams", "newcommand", "begingroup"],
+      }),
+
+      OutputJax: new SVG({
+        fontData: MathJaxTexFont,
+        fontCache: "none",
+        linebreaks: {
+          inline: false,
+        },
+      }),
+
+      safeOptions: {
+        allow: {
+          URLs: "none",
+          classes: "none",
+          cssIDs: "none",
+          styles: "none",
+        },
+      },
+    });
+
+    return this._document;
+  }
+
+  public process(node: HTMLElement) {
+    if (!node.isConnected) {
+      return;
+    }
+    const code = node.textContent.trim();
+    const variant = getLatexVariant(code);
+
+    if (variant === "none") {
+      return;
+    }
+
+    const latex = stripMarkers(code, variant);
+    const mathJaxDocument = this._getDocument();
+    mathJaxDocument.convert("\\begingroupSandbox");
+    const container = mathJaxDocument.convert(latex, {
+      display: node.tagName === "PRE" || variant === "display",
+    });
+
+    if (!(container instanceof unsafeWindow.HTMLElement)) {
+      throw new Error(`MathJax didn't render anything`);
+    }
+
+    const svg = container.querySelector("svg");
+    if (!svg) {
+      throw new Error(`MathJax didn't render SVG`);
+    }
+
+    embedStyles(svg);
+    svg.style.overflow = "visible";
+    svg.style.fontSize = "1.4em";
+    node.parentNode?.replaceChild(svg, node);
+  }
+}
