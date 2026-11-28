@@ -6,10 +6,10 @@ Intended as a successor to [MathJax for reddit](https://github.com/acarapetis/ma
 
 ## Installation
 
-1. Install userscript manager, preferrably [Tampermonkey](https://www.tampermonkey.net/)
+1. Install a userscript manager, preferably [Tampermonkey](https://www.tampermonkey.net/)
 2. Proceed to https://github.com/lerarosalene/reddit-latex/releases/latest/download/reddit-latex.user.js
-3. Userscript manager should automatically intercept navigation and display prompt to install userscript
-4. Updates are handled automatically, if you don't want that, disable it during installation
+3. The userscript manager should automatically intercept navigation and display a prompt to install the userscript
+4. Updates are handled automatically, if you don't want that, disable them during installation
 
 ## Features
 
@@ -33,4 +33,4 @@ Unlike MathJax for Reddit, this userscript doesn't process naked LaTeX outside o
 
 Triple backticks are technically supported, but be aware that they break code blocks on old Reddit, so please don't use them.
 
-In code *blocks* LaTeX is automatically rendered as display math regardless of marker type (`[;` vs `[(;`).
+In code *blocks* LaTeX is automatically rendered as display math regardless of the marker type (`[;` vs `[(;`).
