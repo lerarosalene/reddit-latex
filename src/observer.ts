@@ -7,26 +7,48 @@ interface NodeCallback {
 
 export class RedditCodeBlockObserver {
   private _callback: NodeCallback;
+  private _observer: MutationObserver;
 
   constructor(callback: NodeCallback) {
     this._callback = callback;
+    this._observer = new MutationObserver(this._mutationCallback);
   }
 
   public install() {
     const proto = unsafeWindow.Element.prototype;
+    const observer = this._observer;
     const original = proto.attachShadow;
-
-    const mutationObserver = new unsafeWindow.MutationObserver(
-      this._mutationCallback,
-    );
 
     proto.attachShadow = function (...args) {
       const root = Reflect.apply(original, this, args);
-      mutationObserver.observe(root, observerParams);
+      observer.observe(root, observerParams);
+      if (root.mode === "closed") {
+        console.debug(
+          "[reddit-latex] encountered closed shadow root. It would be unavailable during prescan",
+        );
+      }
       return root;
     };
+  }
 
-    mutationObserver.observe(unsafeWindow.document, observerParams);
+  public handlePrescannedRoot(root: ShadowRoot | Document) {
+    this._observer.observe(root, observerParams);
+
+    this._getAppropriateChildren(root).forEach((child) =>
+      this._callback(child),
+    );
+  }
+
+  private _getAppropriateChildren(node: ShadowRoot | Element | Document) {
+    let result = new Set<HTMLElement>();
+    const children = node.querySelectorAll(observedTagNames.join(", "));
+    for (const child of children) {
+      if (!(child instanceof unsafeWindow.HTMLElement)) {
+        continue;
+      }
+      result.add(child);
+    }
+    return [...result];
   }
 
   private _mutationCallback = (records: MutationRecord[]) => {
@@ -55,13 +77,9 @@ export class RedditCodeBlockObserver {
               pending.add(node);
             }
 
-            const children = node.querySelectorAll(observedTagNames.join(", "));
-            for (const child of children) {
-              if (!(child instanceof unsafeWindow.HTMLElement)) {
-                continue;
-              }
-              pending.add(child);
-            }
+            this._getAppropriateChildren(node).forEach((child) =>
+              pending.add(child),
+            );
           }
           if (
             record.target instanceof unsafeWindow.HTMLElement &&
