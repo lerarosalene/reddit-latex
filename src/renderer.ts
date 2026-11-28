@@ -104,8 +104,9 @@ export class MathJaxRenderer {
     const latex = stripMarkers(code, variant);
     const mathJaxDocument = this._getDocument();
     mathJaxDocument.convert("\\begingroupSandbox");
+    const isDisplay = node.tagName === "PRE" || variant === "display";
     const container = mathJaxDocument.convert(latex, {
-      display: node.tagName === "PRE" || variant === "display",
+      display: isDisplay,
     });
 
     if (!(container instanceof unsafeWindow.HTMLElement)) {
@@ -119,7 +120,14 @@ export class MathJaxRenderer {
 
     embedStyles(svg);
     svg.style.overflow = "visible";
-    svg.style.fontSize = "1.4em";
-    node.parentNode?.replaceChild(svg, node);
+    if (isDisplay) {
+      svg.style.fontSize = "1.4em";
+      const p = document.createElement("p");
+      p.appendChild(svg);
+      p.style.textAlign = "center";
+      node.parentNode?.replaceChild(p, node);
+    } else {
+      node.parentNode?.replaceChild(svg, node);
+    }
   }
 }
