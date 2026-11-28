@@ -35,6 +35,24 @@ function stripMarkers(code: string, variant: Exclude<LatexVariant, "none">) {
   }
 }
 
+function adjustNode(node: HTMLElement) {
+  const parent = node.parentElement;
+  if (!parent) {
+    return node;
+  }
+  if (
+    node.tagName === "CODE" &&
+    parent.tagName === "PRE" &&
+    parent.children.length === 1 &&
+    [...parent.childNodes]
+      .filter((node) => node instanceof unsafeWindow.Text)
+      .every((node) => node.textContent.trim().length === 0)
+  ) {
+    return parent;
+  }
+  return node;
+}
+
 export class MathJaxRenderer {
   private _document: MathDocument<any, any, any> | null = null;
 
@@ -73,6 +91,9 @@ export class MathJaxRenderer {
     if (!node.isConnected || node.isContentEditable) {
       return;
     }
+
+    node = adjustNode(node);
+
     const code = node.textContent.trim();
     const variant = getLatexVariant(code);
 
