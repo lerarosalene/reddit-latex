@@ -1,6 +1,6 @@
 {
   "name": "reddit-latex",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Userscript to render LaTeX on both old and new Reddit",
   "scripts": {
     "build:typecheck": "tsc",
